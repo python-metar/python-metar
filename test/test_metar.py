@@ -908,3 +908,20 @@ def test_issue167_impossible_day_still_raises(monkeypatch):
     _fixed_now(monkeypatch, datetime(2026, 1, 15, 12, 0))
     with pytest.raises(Metar.ParserError):
         Metar.Metar("KUAO 320053Z AUTO 31009KT 10SM -RA FEW046 BKN055 OVC070 05/00")
+
+
+@pytest.mark.parametrize(
+    "remark, present, absent",
+    [
+        ("21012", "6-hour min temp: -1.2 C", "6-hour max temp"),
+        ("10011", "6-hour max temp: 1.1 C", "6-hour min temp"),
+    ],
+)
+def test_string_reports_6hr_temps_independently(remark, present, absent):
+    """The 6-hour max and min remark groups are reported on their own."""
+    report = Metar.Metar(
+        "METAR KEWR 111851Z 31015KT 10SM FEW050 M03/M17 A3020 RMK AO2 " + remark
+    )
+    mstring = report.string()
+    assert present in mstring
+    assert absent not in mstring
