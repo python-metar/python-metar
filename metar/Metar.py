@@ -1148,7 +1148,7 @@ class Metar(object):
             lines.append("sea-level pressure: %s" % self.press_sea_level.string("hPa"))
         if self.max_temp_6hr:
             lines.append("6-hour max temp: %s" % str(self.max_temp_6hr))
-        if self.max_temp_6hr:
+        if self.min_temp_6hr:
             lines.append("6-hour min temp: %s" % str(self.min_temp_6hr))
         if self.max_temp_24hr:
             lines.append("24-hour max temp: %s" % str(self.max_temp_24hr))
