@@ -925,3 +925,35 @@ def test_string_reports_6hr_temps_independently(remark, present, absent):
     mstring = report.string()
     assert present in mstring
     assert absent not in mstring
+
+
+@pytest.mark.parametrize(
+    "remark, attr",
+    [
+        ("P0000", "precip_1hr"),
+        ("60000", "precip_6hr"),
+        ("70000", "precip_24hr"),
+    ],
+)
+def test_issue34_trace_precip_remarks(remark, attr):
+    """A precipitation remark of all zeros is decoded as a trace."""
+    report = Metar.Metar(
+        "METAR KDOV 041158Z 23004KT 3SM -SN BR OVC006 M01/M01 A3015 RMK AO2 "
+        + remark
+    )
+    precip = getattr(report, attr)
+    assert precip.istrace()
+    assert precip.value() == 0
+    assert precip.string() == "Trace"
+    assert report.string().count("Trace") == 1
+
+
+def test_issue34_measurable_precip_is_not_trace():
+    """A measurable amount is still reported as a number."""
+    report = Metar.Metar(
+        "METAR KDOV 041158Z 23004KT 3SM -SN BR OVC006 M01/M01 A3015 RMK AO2 "
+        "P0001 60012"
+    )
+    assert not report.precip_1hr.istrace()
+    assert report.precip_1hr.string() == "0.01in"
+    assert report.precip_6hr.string() == "0.12in"
