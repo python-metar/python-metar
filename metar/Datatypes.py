@@ -423,7 +423,7 @@ class precipitation(object):
         if units == self._units:
             return self._value
         if self._units == "CM":
-            i_value = self._value * 2.54
+            i_value = self._value / 2.54
         else:
             i_value = self._value
         if units == "CM":
