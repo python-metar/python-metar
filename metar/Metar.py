@@ -886,6 +886,9 @@ class Metar(object):
         Parse a 3-, 6- or 24-hour cumulative preciptation remark group.
         """
         value = float(d["precip"]) / 100.0
+        if value == 0:
+            # "60000" and "70000" report a trace
+            value = d["precip"]
         if d["type"] == "6":
             if self.cycle in [3, 9, 15, 21]:
                 self.precip_3hr = precipitation(value, "IN")
@@ -897,6 +900,9 @@ class Metar(object):
     def _handlePrecip1hrRemark(self, d):
         """Parse an hourly precipitation remark group."""
         value = float(d["precip"]) / 100.0
+        if value == 0:
+            # "P0000" reports a trace
+            value = d["precip"]
         self.precip_1hr = precipitation(value, "IN")
 
     def _handleTemp1hrRemark(self, d):
