@@ -1372,7 +1372,7 @@ class Metar(object):
         text_list = []
         for skyi in self.sky:
             (cover, height, cloud) = skyi
-            if cover in ["SKC", "CLR", "NSC"]:
+            if cover in ["SKC", "CLR", "NSC", "NCD"]:
                 text_list.append(SKY_COVER[cover])
             else:
                 if cloud:
@@ -1384,7 +1384,10 @@ class Metar(object):
                 label = "%s %s" % (SKY_COVER[cover], what)
                 # HACK here to account for 'empty' entries with above format
                 label = " ".join(label.strip().split())
-                if cover == "VV":
+                if height is None:
+                    # height not reported, e.g. FEW///, VV/// or //////TCU
+                    pass
+                elif cover == "VV":
                     label += ", vertical visibility to %s" % (str(height),)
                 else:
                     label += " at %s" % (str(height),)
