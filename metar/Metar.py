@@ -613,7 +613,7 @@ class Metar(object):
         if self._min < 45:
             self.cycle = self._hour
         else:
-            self.cycle = self._hour + 1
+            self.cycle = (self._hour + 1) % 24
 
     def _handleWind(self, d):
         """
@@ -1192,7 +1192,7 @@ class Metar(object):
             text = REPORT_TYPE[self.type]
         else:
             text = self.type + " report"
-        if self.cycle:
+        if self.cycle is not None:
             text += ", cycle %d" % self.cycle
         if self.mod:
             if self.mod in REPORT_TYPE:

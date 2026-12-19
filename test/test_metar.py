@@ -228,6 +228,18 @@ def test_030_parseTime_legal():
         assert report.time.year == today.year
 
 
+@pytest.mark.parametrize(
+    "hour, minute, cycle",
+    [(23, 44, 23), (23, 45, 0), (0, 0, 0), (0, 44, 0), (0, 45, 1)],
+)
+def test_midnight_cycle(hour, minute, cycle):
+    """The observation cycle wraps to zero without changing the timestamp."""
+    report = Metar.Metar(f"KEWR 31{hour:02d}{minute:02d}Z", month=12, year=2020)
+    assert report.time == datetime(2020, 12, 31, hour, minute)
+    assert report.cycle == cycle
+    assert f"cycle {cycle}" in report.report_type()
+
+
 def test_031_parseTime_specify_year():
     """Check that the year can be specified."""
     other_year = 2003
