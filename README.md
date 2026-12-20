@@ -27,6 +27,30 @@ peak wind and sea-level pressure groups.  No other regional conventions
 are formally supported, but a large number of variant formats found
 in international reports are accepted.
 
+Reading individual fields
+-------------------------
+
+For an archived report, supply the month and year from the archive. The
+report itself gives only the day of the month and the time. Read the
+attributes you need directly from the parsed observation:
+
+```python
+from metar import Metar
+
+report = ("KBOS 121154Z 27008KT 10SM CLR 10/04 A3010 "
+          "RMK 10128 20061 401561028 60012 70034")
+obs = Metar.Metar(report, month=4, year=2024)
+
+if obs.max_temp_6hr is not None:
+    print(obs.max_temp_6hr.value("C"))  # 12.8
+if obs.precip_24hr is not None:
+    print(obs.precip_24hr.value("IN"))  # 0.34
+```
+
+A missing remark leaves its attribute set to `None`. For a precipitation
+remark starting with `6`, check `precip_3hr` or `precip_6hr` depending on the
+report cycle. See [sample.py](sample.py) for the full list of fields.
+
 Current METAR reports
 ---------------------
 
