@@ -25,6 +25,12 @@ def test_inputs():
     assert distance("10", None, "<").value() == 10.0
 
 
+@pytest.mark.parametrize("value", ["1 2/3", "2 4/5"])
+def test_mixed_fraction_string(value):
+    """Keep the whole miles when the fraction is not exact in binary."""
+    assert distance(value, "SM").string() == value + " miles"
+
+
 def test_error_checking():
     """Test exception raising."""
     with pytest.raises(ValueError):
