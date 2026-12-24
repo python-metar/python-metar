@@ -379,7 +379,7 @@ class Metar(object):
         self.time = None  # observation time [datetime]
         self.cycle = None  # observation cycle (0-23) [int]
         self.wind_dir = None  # wind direction [direction]
-        self._wind_dir_missing = False  # wind direction reported as missing
+        self.wind_dir_missing = False  # wind direction reported as missing
         self.wind_speed = None  # wind speed [speed]
         self.wind_gust = None  # wind gust speed [speed]
         self.wind_dir_from = None  # beginning of range for win dir [direction]
@@ -630,7 +630,7 @@ class Metar(object):
         wind_dir = d["dir"].replace("O", "0")
         if wind_dir != "VRB" and wind_dir != "///" and wind_dir != "MMM":
             self.wind_dir = direction(wind_dir)
-        self._wind_dir_missing = wind_dir in ("///", "MMM")
+        self.wind_dir_missing = wind_dir in ("///", "MMM")
         wind_speed = d["speed"].replace("O", "0")
         units = d["units"]
         # Ambiguous METAR when no wind speed units are provided
@@ -1218,7 +1218,7 @@ class Metar(object):
         else:
             wind_speed = self.wind_speed.string(units)
             if not self.wind_dir:
-                if self._wind_dir_missing:
+                if self.wind_dir_missing:
                     text = "missing direction at %s" % wind_speed
                 else:
                     text = "variable at %s" % wind_speed
