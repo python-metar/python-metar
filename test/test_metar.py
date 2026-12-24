@@ -420,6 +420,11 @@ def test_141_parseWind_nonstd():
     assert report("VRBOOK").wind() == "calm"
 
     assert report("///00KT").wind() == "calm"
+    assert report("///05KT").wind() == "missing direction at 5 knots"
+    assert (
+        report("///15G25KT").wind()
+        == "missing direction at 15 knots, gusting to 25 knots"
+    )
     assert report("/////KT").wind() == "missing"
     assert report("000//KT").wind() == "missing"
     assert report("/////").wind() == "missing"
@@ -430,6 +435,8 @@ def test_141_parseWind_nonstd():
     assert report("09010G7KT").wind_gust.value() == 7
 
     assert report("MMM00KT").wind() == "calm"
+    assert report("MMM05KT").wind() == "missing direction at 5 knots"
+    assert report("VRB05KT").wind() == "variable at 5 knots"
     assert report("MMMMMKT").wind() == "missing"
     assert report("000MMKT").wind() == "missing"
     assert report("MMMMM").wind() == "missing"
