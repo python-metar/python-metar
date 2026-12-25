@@ -649,6 +649,30 @@ def test_300_parseTrend():
     assert report("TEMPO 0306 RMK 402500072").max_temp_24hr.value() == 25.0
 
 
+@pytest.mark.parametrize(
+    "trend",
+    [
+        "FM2200 15008KT CAVOK",
+        "FM1830 20010KT 4000 SHRA BKN010 FM1915 18012KT 8000 SHRA SCT015",
+        "FM1830 20010KT 9999 TEMPO FM1900 TL2000 4000 SHRA",
+    ],
+)
+def test_issue75_trend_starting_with_fm(trend):
+    """A trend can start with its FM time group, without BECMG or TEMPO."""
+    code = f"METAR YMML 221830Z 22013KT 9999 FEW009 BKN011 11/08 Q1027 {trend}"
+    m = Metar.Metar(code + " RMK AO2")
+    assert m.decode_completed
+    assert m.trend() == trend
+    assert m.remarks() == "Automated station (type 2)"
+
+    # The forecast must not change the observed values.
+    assert m.wind() == "SW at 13 knots"
+    assert m.vis.value() == 10000
+    assert m.press.value("HPA") == 1027
+    assert m.present_weather() == ""
+    assert len(m.sky) == 2
+
+
 def test_snowdepth():
     """Check parsing of 4/ group snowdepth"""
     sample_metar = (

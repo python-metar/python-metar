@@ -120,7 +120,7 @@ RUNWAYSTATE_RE = re.compile(
         (?P<friction>(\d\d|//))))\s+""",
     re.VERBOSE,
 )
-TREND_RE = re.compile(r"^(?P<trend>TEMPO|BECMG|FCST|NOSIG)\s+")
+TREND_RE = re.compile(r"^(?P<trend>TEMPO|BECMG|FCST|NOSIG|FM\d{4})\s+")
 
 TRENDTIME_RE = re.compile(r"(?P<when>(FM|TL|AT))(?P<hour>\d\d)(?P<min>\d\d)\s+")
 
