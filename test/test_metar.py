@@ -734,6 +734,29 @@ def test_slp_outside_remarks():
     m = Metar.Metar(code, year=2007)
     m.press_sea_level.value() == 1016.2
 
+
+@pytest.mark.parametrize(
+    ("code", "expected"),
+    [
+        ("KSUX 301552Z 31013KT 10SM CLR M21/M24 A3091 RMK AO2 SLP500", 1050.0),
+        # Bering Sea low on 31 December 2020
+        ("PASY 312159Z 13007KT 2SM OVC014 02/02 A2730 RMK AO2A SLP248", 924.8),
+        ("PASY 311018Z 10052G65KT 3SM OVC007 00/00 A2802 RMK AO2 SLP492", 949.2),
+        ("PADK 310056Z 00000KT 10SM SCT070 01/M03 A2954 RMK AO2 SLP002", 1000.2),
+        # Montana high on 22 December 2022
+        ("KGTF 220053Z 21008KT 3SM OVC025 M33/M35 A3056 RMK AO2 SLP495", 1049.5),
+        ("KGTF 221353Z 22014KT 10SM SCT025 M33/M36 A3066 RMK AO2 SLP540", 1054.0),
+        # without an altimeter setting
+        ("KGTF 221353Z 22014KT 10SM SCT025 M33/M36 RMK AO2 SLP490", 1049.0),
+        ("KGTF 221353Z 22014KT 10SM SCT025 M33/M36 RMK AO2 SLP540", 954.0),
+    ],
+)
+def test_issue12_extreme_sea_level_pressure(code, expected):
+    """Test SLP values that need the altimeter setting to be decoded."""
+    report = Metar.Metar(code, month=12, year=2022)
+    assert report.press_sea_level.value("HPA") == pytest.approx(expected)
+
+
 def test_wind_after_sky():
     """
     Test parsing of a METAR that lists wind after the sky groups
