@@ -873,9 +873,17 @@ class Metar(object):
     def _handleSealvlPressRemark(self, d):
         """
         Parse the sea-level pressure remark group.
+
+        The group leaves out the leading 9 or 10, so "SLP500" is either 950.0
+        or 1050.0 hPa. Take the one closer to the altimeter setting.
         """
         value = float(d["press"]) / 10.0
-        if value < 50:
+        if self.press:
+            altimeter = self.press.value("HPA")
+            value = min(
+                value + 900, value + 1000, key=lambda slp: abs(slp - altimeter)
+            )
+        elif value < 50:
             value += 1000
         else:
             value += 900
