@@ -127,6 +127,20 @@ def test_issue107_runwayunits():
 
 
 @pytest.mark.parametrize(
+    "rvr, units, expected",
+    [
+        ("R28L/M0600VP6000FT", None, "from less than 600 to greater than 6000 feet"),
+        ("R28L/1500V1800U", "KM", "from 1.5 to 1.8 km, increasing"),
+        ("R28L/1500V1800", None, "from 1500 to 1800 meters"),
+    ],
+)
+def test_variable_runway_visual_range(rvr, units, expected):
+    """Format both limits consistently and show the unit once."""
+    report = Metar.Metar("METAR KPIT 091955Z 22015KT 1200 " + rvr)
+    assert report.runway_visual_range(units) == "on runway 28L, " + expected
+
+
+@pytest.mark.parametrize(
     "suffix, text",
     [("U", "increasing"), ("D", "decreasing"), ("N", "no distinct tendency")],
 )
