@@ -971,3 +971,11 @@ def test_issue34_measurable_precip_is_not_trace():
     assert not report.precip_1hr.istrace()
     assert report.precip_1hr.string() == "0.01in"
     assert report.precip_6hr.string() == "0.12in"
+
+
+def test_present_weather_plus_fc_is_tornado():
+    """+FC is a tornado or waterspout, not a heavy funnel cloud."""
+    report = Metar.Metar("METAR KOKC 121856Z 27015KT 10SM +FC FEW050 20/10 A2992")
+    assert report.present_weather() == "tornado"
+    report = Metar.Metar("METAR KOKC 121856Z 27015KT 10SM FC FEW050 20/10 A2992")
+    assert report.present_weather() == "funnel cloud"

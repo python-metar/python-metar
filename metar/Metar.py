@@ -1360,7 +1360,7 @@ class Metar(object):
             if otheri:
                 code_parts.append(otheri)
                 text_parts.append(WEATHER_OTHER[otheri])
-            code = " ".join(code_parts)
+            code = "".join(code_parts)
             if code in WEATHER_SPECIAL:
                 text_list.append(WEATHER_SPECIAL[code])
             else:
