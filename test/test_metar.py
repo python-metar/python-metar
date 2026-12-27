@@ -991,3 +991,33 @@ def test_present_weather_plus_fc_is_tornado():
     assert report.present_weather() == "tornado"
     report = Metar.Metar("METAR KOKC 121856Z 27015KT 10SM FC FEW050 20/10 A2992")
     assert report.present_weather() == "funnel cloud"
+
+
+@pytest.mark.parametrize(
+    "code, expected",
+    [
+        ("METAR EKCH 121150Z AUTO 33009KT 9999 NCD 01/M04 Q1012", "clear"),
+        ("METAR ENBL 121150Z 00000KT 9999 FEW/// M03/M04 Q1011", "a few clouds"),
+        (
+            "METAR EGHC 121150Z 26010KT 0050 -RADZ FG VV/// 12/12 Q1019",
+            "indefinite ceiling",
+        ),
+        (
+            "METAR EGPF 121150Z AUTO VRB02KT 3100 RA OVC007/// //////TCU 03/03 Q1010",
+            "overcast at 700 feet; towering cumulus",
+        ),
+        (
+            "METAR EGPF 121150Z AUTO VRB02KT 3100 RA FEW///CB 03/03 Q1010",
+            "a few cumulonimbus",
+        ),
+        (
+            "METAR EGPF 121150Z AUTO VRB02KT 3100 RA ///TCU 03/03 Q1010",
+            "towering cumulus",
+        ),
+    ],
+)
+def test_sky_conditions_without_height(code, expected):
+    """NCD and layers with a /// height are described without a height."""
+    report = Metar.Metar(code)
+    assert report.sky_conditions() == expected
+    assert "None" not in report.string()
