@@ -127,6 +127,20 @@ def test_issue107_runwayunits():
 
 
 @pytest.mark.parametrize(
+    "rvr, units, expected",
+    [
+        ("R28L/M0600VP6000FT", None, "from less than 600 to greater than 6000 feet"),
+        ("R28L/1500V1800U", "KM", "from 1.5 to 1.8 km, increasing"),
+        ("R28L/1500V1800", None, "from 1500 to 1800 meters"),
+    ],
+)
+def test_variable_runway_visual_range(rvr, units, expected):
+    """Format both limits consistently and show the unit once."""
+    report = Metar.Metar("METAR KPIT 091955Z 22015KT 1200 " + rvr)
+    assert report.runway_visual_range(units) == "on runway 28L, " + expected
+
+
+@pytest.mark.parametrize(
     "suffix, text",
     [("U", "increasing"), ("D", "decreasing"), ("N", "no distinct tendency")],
 )
@@ -226,6 +240,18 @@ def test_030_parseTime_legal():
         assert report.time.month == today.month
     if today.month > 1 or today.day > 10:
         assert report.time.year == today.year
+
+
+@pytest.mark.parametrize(
+    "hour, minute, cycle",
+    [(23, 44, 23), (23, 45, 0), (0, 0, 0), (0, 44, 0), (0, 45, 1)],
+)
+def test_midnight_cycle(hour, minute, cycle):
+    """The observation cycle wraps to zero without changing the timestamp."""
+    report = Metar.Metar(f"KEWR 31{hour:02d}{minute:02d}Z", month=12, year=2020)
+    assert report.time == datetime(2020, 12, 31, hour, minute)
+    assert report.cycle == cycle
+    assert f"cycle {cycle}" in report.report_type()
 
 
 def test_031_parseTime_specify_year():
@@ -957,6 +983,14 @@ def test_issue34_measurable_precip_is_not_trace():
     assert not report.precip_1hr.istrace()
     assert report.precip_1hr.string() == "0.01in"
     assert report.precip_6hr.string() == "0.12in"
+
+
+def test_present_weather_plus_fc_is_tornado():
+    """+FC is a tornado or waterspout, not a heavy funnel cloud."""
+    report = Metar.Metar("METAR KOKC 121856Z 27015KT 10SM +FC FEW050 20/10 A2992")
+    assert report.present_weather() == "tornado"
+    report = Metar.Metar("METAR KOKC 121856Z 27015KT 10SM FC FEW050 20/10 A2992")
+    assert report.present_weather() == "funnel cloud"
 
 
 @pytest.mark.parametrize(

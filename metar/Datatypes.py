@@ -292,7 +292,7 @@ class distance(object):
                 raise UnitsError("unrecognized distance unit: '" + units + "'")
             units = units.upper()
         if self._num and self._den and units == self._units:
-            val = int(self._value - self._num / self._den)
+            val = round(self._value - self._num / self._den)
             if val:
                 text = "%d %d/%d" % (val, self._num, self._den)
             else:

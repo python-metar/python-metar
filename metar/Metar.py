@@ -613,7 +613,7 @@ class Metar(object):
         if self._min < 45:
             self.cycle = self._hour
         else:
-            self.cycle = self._hour + 1
+            self.cycle = (self._hour + 1) % 24
 
     def _handleWind(self, d):
         """
@@ -1192,7 +1192,7 @@ class Metar(object):
             text = REPORT_TYPE[self.type]
         else:
             text = self.type + " report"
-        if self.cycle:
+        if self.cycle is not None:
             text += ", cycle %d" % self.cycle
         if self.mod:
             if self.mod in REPORT_TYPE:
@@ -1291,9 +1291,11 @@ class Metar(object):
         for index, (name, low, high, unit) in enumerate(self.runway):
             reportunits = unit if units is None else units
             if low != high:
+                # Keep qualifiers and rounding, sharing the final unit.
+                low_text = low.string(reportunits).rsplit(" ", 1)[0]
                 lines.append(
-                    ("on runway %s, from %d to %s")
-                    % (name, low.value(reportunits), high.string(reportunits))
+                    "on runway %s, from %s to %s"
+                    % (name, low_text, high.string(reportunits))
                 )
             else:
                 lines.append("on runway %s, %s" % (name, low.string(reportunits)))
@@ -1358,7 +1360,7 @@ class Metar(object):
             if otheri:
                 code_parts.append(otheri)
                 text_parts.append(WEATHER_OTHER[otheri])
-            code = " ".join(code_parts)
+            code = "".join(code_parts)
             if code in WEATHER_SPECIAL:
                 text_list.append(WEATHER_SPECIAL[code])
             else:
