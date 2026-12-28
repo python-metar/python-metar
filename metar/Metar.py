@@ -105,6 +105,11 @@ RECENT_RE = re.compile(
     re.VERBOSE,
 )
 WINDSHEAR_RE = re.compile(r"^(WS\s+)?(ALL\s+RWY|R(WY)?(?P<name>\d\d(RR?|L?|C)?))\s+")
+SEA_SURFACE_RE = re.compile(
+    r"""^W(?P<temp>M?\d\d|//)/
+        (S(?P<state>[\d/]) | H(?P<height>\d{1,3}|///) | //)\s+""",
+    re.VERBOSE,
+)
 COLOR_RE = re.compile(
     r"""^(BLACK)?(BLU|GRN|WHT|RED)\+?
                         (/?(BLACK)?(BLU|GRN|WHT|RED)\+?)*\s*""",
@@ -839,6 +844,12 @@ class Metar(object):
         else:
             self.windshear.append("ALL")
 
+    def _handleSeaSurface(self, d):
+        """
+        Parse (and ignore) the sea-surface temperature and state group.
+        """
+        pass
+
     def _handleColor(self, d):
         """
         Parse (and ignore) the color groups.
@@ -1082,6 +1093,7 @@ class Metar(object):
         (SEALVL_PRESS_RE, _handleSealvlPressRemark, False),
         (RECENT_RE, _handleRecent, True),
         (WINDSHEAR_RE, _handleWindShear, True),
+        (SEA_SURFACE_RE, _handleSeaSurface, False),
         (COLOR_RE, _handleColor, True),
         (RUNWAYSTATE_RE, _handleRunwayState, True),
         (TREND_RE, _handleTrend, True),

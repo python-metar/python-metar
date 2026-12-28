@@ -20,7 +20,8 @@ use and history of the METAR standard can be found [here](https://www.ncdc.noaa.
 
 This module extracts the data recorded in the main-body groups of
 reports that follow the WMO spec or the US conventions, except for
-the runway state and trend groups, which are parsed but ignored.
+the sea-surface, runway state and trend groups, which are parsed but
+ignored.
 The most useful remark groups defined in the US spec are parsed,
 as well, such as the cumulative precipitation, min/max temperature,
 peak wind and sea-level pressure groups.  No other regional conventions

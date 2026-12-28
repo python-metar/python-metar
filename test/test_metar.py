@@ -649,6 +649,41 @@ def test_290_ranway_state():
     assert report("R01R/SNOCLO ").remarks() == ""
 
 
+def test_295_sea_surface():
+    """Check that sea-surface temperature and state groups are accepted."""
+
+    def report(sea_group):
+        """(Macro) Return Metar object for a report given a sea-surface group."""
+        return Metar.Metar(sta_time + "28044KT 9999 BKN024/// 08/03 Q0987 " + sea_group)
+
+    for sea_group in [
+        "W10/S5",
+        "W10/H17",
+        "W12/H75",
+        "W10/H120",
+        "WM01/S6",
+        "W12/S/",
+        "W///S6",
+        "W///H31",
+        "W09///",
+        "W///H///",
+    ]:
+        m = report(sea_group)
+        assert m.decode_completed
+        assert m.press.value() == 987
+        assert m.weather == []
+        assert m.remarks() == ""
+
+    # Between the recent weather and the trend, as in ICAO Annex 3
+    m = report("RESHRA W09/S6 TEMPO 3000 SHRA")
+    assert m.recent == [("", "SH", "RA", None, None)]
+    assert m.trend() == "TEMPO 3000 SHRA"
+
+    for invalid in ["W10", "W10/", "W10/17", "W10/X5"]:
+        with pytest.raises(Metar.ParserError):
+            report(invalid)
+
+
 def test_300_parseTrend():
     """Check parsing of trend forecasts."""
 
