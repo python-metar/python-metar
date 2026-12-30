@@ -149,6 +149,7 @@ WIND_SHIFT_RE = re.compile(
         (\s+(?P<front>FROPA))?\s+""",
     re.VERBOSE,
 )
+RAINFALL_RE = re.compile(r"^RF(?P<recent>\d\d\.\d)/(?P<total>\d\d\d\.\d)\s+")
 PRECIP_1HR_RE = re.compile(r"^P(?P<precip>\d\d\d\d)\s+")
 PRECIP_24HR_RE = re.compile(
     r"""^(?P<type>6|7)
@@ -411,6 +412,8 @@ class Metar(object):
         self.max_temp_24hr = None  # max temp in last 24 hours
         self.min_temp_24hr = None  # min temp in last 24 hours
         self.press_sea_level = None  # sea-level pressure
+        self.precip_10min = None  # rainfall over the last 10 minutes
+        self.precip_since_0900 = None  # rainfall since 0900 local time
         self.precip_1hr = None  # precipitation over the last hour
         self.precip_3hr = None  # precipitation over the last 3 hours
         self.precip_6hr = None  # precipitation over the last 6 hours
@@ -918,6 +921,11 @@ class Metar(object):
         else:
             self.precip_24hr = precipitation(value, "IN")
 
+    def _handleRainfallRemark(self, d):
+        """Parse the Australian RF group, reported in millimeters."""
+        self.precip_10min = precipitation(d["recent"], "MM")
+        self.precip_since_0900 = precipitation(d["total"], "MM")
+
     def _handlePrecip1hrRemark(self, d):
         """Parse an hourly precipitation remark group."""
         value = float(d["precip"]) / 100.0
@@ -1130,6 +1138,7 @@ class Metar(object):
         (LIGHTNING_RE, _handleLightningRemark),
         (TS_LOC_RE, _handleTSLocRemark),
         (TEMP_1HR_RE, _handleTemp1hrRemark),
+        (RAINFALL_RE, _handleRainfallRemark),
         (PRECIP_1HR_RE, _handlePrecip1hrRemark),
         (PRECIP_24HR_RE, _handlePrecip24hrRemark),
         (PRESS_3HR_RE, _handlePress3hrRemark),
@@ -1182,6 +1191,10 @@ class Metar(object):
             lines.append("24-hour max temp: %s" % str(self.max_temp_24hr))
         if self.max_temp_24hr:
             lines.append("24-hour min temp: %s" % str(self.min_temp_24hr))
+        if self.precip_10min:
+            lines.append("10-minute rainfall: %s" % self.precip_10min)
+        if self.precip_since_0900:
+            lines.append("rainfall since 0900 local: %s" % self.precip_since_0900)
         if self.precip_1hr:
             lines.append("1-hour precipitation: %s" % str(self.precip_1hr))
         if self.precip_3hr:
