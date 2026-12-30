@@ -466,7 +466,7 @@ class position(object):
         self.longitude = longitude
 
     def __str__(self):
-        return self.string()
+        return f"{self.latitude}, {self.longitude}"
 
     def getdirection(self, position2):
         """
