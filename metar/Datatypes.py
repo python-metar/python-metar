@@ -291,7 +291,9 @@ class distance(object):
             if not units.upper() in distance.legal_units:
                 raise UnitsError("unrecognized distance unit: '" + units + "'")
             units = units.upper()
-        if self._num and self._den and units == self._units:
+        if self._num and self._den and (
+            units == self._units or {units, self._units} == {"SM", "MI"}
+        ):
             val = round(self._value - self._num / self._den)
             if val:
                 text = "%d %d/%d" % (val, self._num, self._den)
