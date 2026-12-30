@@ -1,6 +1,27 @@
 Change Log
 ==========
 
+metar-2.0.3 (30 December 2026)
+
+- Parsing updated to handle M as missing temperature or dewpoint. by @kgriffinuf in #211
+- Leave the visibility in the //// group unset instead of 10000 m by @semih23 in #213
+- Print the 6-hour min temp in string() when it is reported by @kevincommits in #214
+- Decode P0000, 60000 and 70000 precipitation remarks as a trace by @kevincommits in #215
+- Fix precipitation conversion from centimeters to inches by @anlonely in #216
+- Preserve the lower bound in variable runway visual ranges by @shdra06 in #217
+- Decode +FC as a tornado instead of a heavy funnel cloud by @rehsani in #218
+- Wrap observation cycles at midnight and show cycle zero by @Boulea7 in #220
+- Keep the whole miles when formatting mixed fractions by @2000gautammehta-cell in #222
+- Show how to read individual temperature and precipitation remarks by @dchaudhari7177 in #221
+- Do not print "None" for sky layers without a height by @rehsani in #219
+- Parse trend groups that start with FM by @tm-droid in #224
+- Do not call a missing wind direction variable by @grumpyboomer in #223
+- Use the altimeter setting to decode extreme sea-level pressures by @Zacharon in #225
+- Fix AttributeError when printing a station position by @Shivansh1251 in #226
+- Accept the sea-surface temperature and state group by @EnzoLaurenceau in #227
+- Preserve fractional visibility when switching between SM and MI by @Martillus in #228
+
+
 metar-2.0.2 (26 October 2026)
 
 - Infer a month when METAR day is ambiguous and day of the month does not
@@ -16,7 +37,7 @@ Over the years, this package has gone by the name `metar` and `python-metar`. We
 settling on `metar` going forward, which matches the most recent pypi and conda-forge
 coordinates.
 
-- [#201](https://github.com/python-metar/python-metar/pull/201) Use SCM to define project version
+- [#201](#201) Use SCM to define project version
 
 metar-2.0.0 (18 March 2026)
 
@@ -24,26 +45,26 @@ This release rolls up fixes and updates made by the community. The version numbe
 is bumped to 2.0.0 due to the dropping of `utcdelta` with the `Metar` constructor.
 
 
-- [#178](https://github.com/python-metar/python-metar/pull/178) Support No Significant Weather NSW
-- [#187](https://github.com/python-metar/python-metar/pull/187) Fixup pyproject.toml
-- [#189](https://github.com/python-metar/python-metar/pull/189) Update README with install/testing steps
-- [#190](https://github.com/python-metar/python-metar/pull/190) Update noaa.gov URLs used.
-- [#191](https://github.com/python-metar/python-metar/pull/191) Remove unused utcdelta in `Metar` constructor.
-- [#195](https://github.com/python-metar/python-metar/pull/195) Support Python 3.10 through 3.14.
-- [#197](https://github.com/python-metar/python-metar/pull/197) Display pressure as hPa.
+- [#178](#178) Support No Significant Weather NSW
+- [#187](#187) Fixup pyproject.toml
+- [#189](#189) Update README with install/testing steps
+- [#190](#190) Update noaa.gov URLs used.
+- [#191](#191) Remove unused utcdelta in `Metar` constructor.
+- [#195](#195) Support Python 3.10 through 3.14.
+- [#197](#197) Display pressure as hPa.
 
 metar-1.11.0 (5 July 2023)
 
 This release adds a missing type hint and supports Python 3.12.
 
-- [#174](https://github.com/python-metar/python-metar/pull/174) Fix Type Hints.
-- [#176](https://github.com/python-metar/python-metar/pull/176) Python 3.12.
+- [#174](#174) Fix Type Hints.
+- [#176](#176) Python 3.12.
 
 metar-1.10.0 (18 May 2023)
 
 This release adds type hints and supports Python 3.11.
 
-- [#169](https://github.com/python-metar/python-metar/pull/169) Add Type Hints.
+- [#169](#169) Add Type Hints.
 
 metar-1.9.0 (2 January 2022)
 
