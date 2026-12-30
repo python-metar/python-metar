@@ -31,6 +31,12 @@ def test_mixed_fraction_string(value):
     assert distance(value, "SM").string() == value + " miles"
 
 
+def test_fractional_mile_aliases():
+    """Keep fractions when switching between statute-mile units."""
+    assert distance("3/4", "SM").string("MI") == "3/4 miles"
+    assert distance("1 2/3", "MI", ">").string("SM") == "greater than 1 2/3 miles"
+
+
 def test_error_checking():
     """Test exception raising."""
     with pytest.raises(ValueError):

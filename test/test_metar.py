@@ -574,6 +574,19 @@ def test_150_parseVisibility():
     assert report("P6000").visibility() == "greater than 6000 meters"
 
 
+def test_fractional_visibility_mile_aliases():
+    report = Metar.Metar(
+        "KJFK 121200Z 00000KT M1/4SM FG VV002 02/02 A3000",
+        month=4,
+        year=2024,
+        strict=True,
+    )
+    assert report.vis.value("MI") == 0.25
+    assert report.vis.value("FT") == pytest.approx(1320)
+    assert report.visibility("SM") == "less than 1/4 miles"
+    assert report.visibility("MI") == "less than 1/4 miles"
+
+
 def test_issue212_missing_visibility():
     """Check that a missing visibility group (////) is not read as 10000 meters."""
 
