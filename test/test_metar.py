@@ -95,12 +95,12 @@ def test_issue64_cloudkeyerror():
 
 
 def test_issue67_precip_text():
-    """Check that precip_text is properly defined in present_weather."""
+    """Check that a missing cloud group is not reported as weather."""
     report = Metar.Metar(
         "METAR FSIA 220100Z AUTO 14014KT 120V180 9999 ///////// " "27/23 Q1010"
     )
     res = report.present_weather()
-    assert res == "/////////"
+    assert res == ""
 
 
 def test_issue40_runwayunits():
@@ -1123,3 +1123,33 @@ def test_sky_conditions_without_height(code, expected):
     report = Metar.Metar(code)
     assert report.sky_conditions() == expected
     assert "None" not in report.string()
+
+
+@pytest.mark.parametrize(
+    "groups, weather, sky",
+    [
+        ("///", "", ""),
+        ("//////", "", ""),
+        ("/////////", "", ""),
+        ("// //////", "", ""),
+        ("-RA //////", "light rain", ""),
+        ("FZFG /////////", "freezing fog", ""),
+        ("////// //////CB", "", "cumulonimbus"),
+        ("BKN012/// //////", "", "broken clouds at 1200 feet"),
+    ],
+)
+def test_missing_cloud_group(groups, weather, sky):
+    """Cloud groups of only slashes are missing clouds, not present weather."""
+    report = Metar.Metar(f"METAR EHSC 311825Z AUTO 28032KT 9999 {groups} 08/03 Q0995")
+    assert report.present_weather() == weather
+    assert report.sky_conditions() == sky
+    assert not any("///" in (group[2] or "") for group in report.weather)
+    assert report.temp.value() == 8
+    assert report.press.value() == 995
+
+
+def test_missing_cloud_and_temperature_groups_keep_variable_wind():
+    report = Metar.Metar("METAR UGMS 311830Z AUTO VRB01KT 9999 ////// ///// Q1021")
+    assert report.wind() == "variable at 1 knots"
+    assert report.temp is None
+    assert report.weather == []
