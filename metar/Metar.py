@@ -71,7 +71,9 @@ RUNWAY_RE = re.compile(
     re.VERBOSE,
 )
 WEATHER_RE = re.compile(
-    r"""^(?P<int>(-|\+|VC)*)
+    # Groups of 3, 6 or 9 slashes are missing cloud groups, not weather.
+    r"""^(?!(///){1,3}\s)
+        (?P<int>(-|\+|VC)*)
         (?P<desc>(MI|PR|BC|DR|BL|SH|TS|FZ)+)?
         (?P<prec>(DZ|RA|SN|SG|IC|PL|GR|GS|UP|/)*)
         (?P<obsc>BR|FG|FU|VA|DU|SA|HZ|PY)?
@@ -635,7 +637,9 @@ class Metar(object):
         wind_dir = d["dir"].replace("O", "0")
         if wind_dir != "VRB" and wind_dir != "///" and wind_dir != "MMM":
             self.wind_dir = direction(wind_dir)
-        self.wind_dir_missing = wind_dir in ("///", "MMM")
+        if self.wind_speed is None:
+            # A later "/////" is the missing temperature group, not the wind.
+            self.wind_dir_missing = wind_dir in ("///", "MMM")
         wind_speed = d["speed"].replace("O", "0")
         units = d["units"]
         # Ambiguous METAR when no wind speed units are provided
@@ -772,6 +776,9 @@ class Metar(object):
         cloud = d["cloud"]
         if cloud == "///":
             cloud = ""
+        if cover == "///" and height is None and not cloud:
+            # Missing cloud group: there is no layer to report.
+            return
         self.sky.append((cover, height, cloud))
 
     def _handleTemp(self, d):
