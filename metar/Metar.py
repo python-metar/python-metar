@@ -98,10 +98,11 @@ PRESS_RE = re.compile(
     re.VERBOSE,
 )
 RECENT_RE = re.compile(
-    r"""^RE(?P<desc>MI|PR|BC|DR|BL|SH|TS|FZ)?
+    r"""^RE((?P<missing>//) |
+        (?P<desc>MI|PR|BC|DR|BL|SH|TS|FZ)?
         (?P<prec>(DZ|RA|SN|SG|IC|PL|GR|GS|UP)*)?
         (?P<obsc>BR|FG|FU|VA|DU|SA|HZ|PY)?
-        (?P<other>PO|SQ|FC|SS|DS)?\s+""",
+        (?P<other>PO|SQ|FC|SS|DS)?)\s+""",
     re.VERBOSE,
 )
 WINDSHEAR_RE = re.compile(r"^(WS\s+)?(ALL\s+RWY|R(WY)?(?P<name>\d\d(RR?|L?|C)?))\s+")
@@ -828,6 +829,9 @@ class Metar(object):
             .  obscuration   [string]
             .  other         [string]
         """
+        if d["missing"]:
+            # An automatic station could not observe the recent weather.
+            return
         desci = d["desc"]
         preci = d["prec"]
         obsci = d["obsc"]

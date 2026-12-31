@@ -704,6 +704,20 @@ def test_295_sea_surface():
             report(invalid)
 
 
+def test_missing_recent_weather():
+    """Check that missing recent weather (RE//) is accepted."""
+    code = "METAR EHSG 310255Z AUTO 24020KT 9999 // FEW023/// 08/03 Q0993 RE//"
+    for groups in ["", " W09/H14", " NOSIG"]:
+        m = Metar.Metar(code + groups)
+        assert m.decode_completed
+        assert m.press.value() == 993
+        assert m.recent == []
+        assert m.recent_weather() == ""
+
+    with pytest.raises(Metar.ParserError):
+        Metar.Metar(code + "/")
+
+
 def test_300_parseTrend():
     """Check parsing of trend forecasts."""
 
