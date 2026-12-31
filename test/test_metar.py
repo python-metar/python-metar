@@ -754,6 +754,49 @@ def test_issue75_trend_starting_with_fm(trend):
     assert len(m.sky) == 2
 
 
+@pytest.mark.parametrize(
+    "code, trend",
+    [
+        ("EGVO 080650Z 22007KT 4000 -RADZ OVC003 16/16 Q1019 YLO2", ""),
+        (
+            "EGUW 080750Z 22009KT 9999 FEW008 BKN012 BKN090 19/15 Q1018 GRN "
+            "TEMPO 4000 -RADZ SCT005 YLO1",
+            "TEMPO 4000 -RADZ SCT005 YLO1",
+        ),
+        (
+            "SPECI EGVO 210017Z 22026G40KT 1000 +RA SCT010 BKN020 OVC028 17/16 "
+            "Q0997 AMB TEMPO 5000 -RA GRN",
+            "TEMPO 5000 -RA GRN",
+        ),
+        (
+            "METAR ETSH 291120Z 34004KT 9999 BKN005 BKN020 03/02 Q1025 BLACKYLO",
+            "",
+        ),
+        (
+            "METAR EGYM 010850Z 08014KT 2500 -SN FEW015 BKN020 M04/M06 Q1007 "
+            "BLACKYLO1 NOSIG",
+            "NOSIG",
+        ),
+        (
+            "METAR EGXC 180150Z 08021KT 1500 -SN -BLSN OVC030 M02/M03 Q1011 "
+            "BLACKAMB",
+            "",
+        ),
+    ],
+)
+def test_yellow_and_amber_color_codes(code, trend):
+    """Yellow and amber are accepted like the other military color codes."""
+    m = Metar.Metar(code)
+    assert m.decode_completed
+    assert m.trend() == trend
+
+
+@pytest.mark.parametrize("group", ["YLO3", "YLO12", "AMB1", "AMBER"])
+def test_invalid_color_codes(group):
+    """Groups that only start like a color code are still rejected."""
+    raisesParserError(sta_time + "09010KT 9999 OVC020 13/05 Q1001 " + group)
+
+
 def test_snowdepth():
     """Check parsing of 4/ group snowdepth"""
     sample_metar = (
