@@ -15,10 +15,3 @@ def test_unit_conversions():
     assert metric.value("IN") == 1.0
     assert metric.string("IN") == "1.00in"
     assert precipitation(1.0, "IN").value("CM") == 2.54
-
-
-def test_millimeters():
-    assert precipitation(25.4, "MM").string("IN") == "1.00in"
-    assert precipitation(25.4, "MM").string("CM") == "2.54cm"
-    assert precipitation(1, "IN").string("MM") == "25.40mm"
-    assert precipitation(1, "CM").string("MM") == "10.00mm"

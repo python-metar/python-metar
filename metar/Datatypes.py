@@ -382,7 +382,7 @@ class direction(object):
 class precipitation(object):
     """A class representing a precipitation value."""
 
-    legal_units = ["IN", "CM", "MM"]
+    legal_units = ["IN", "CM"]
     legal_gtlt = [">", "<"]
 
     def __init__(self, value, units=None, gtlt=None):
@@ -426,14 +426,10 @@ class precipitation(object):
             return self._value
         if self._units == "CM":
             i_value = self._value / 2.54
-        elif self._units == "MM":
-            i_value = self._value / 25.4
         else:
             i_value = self._value
         if units == "CM":
             return i_value * 2.54
-        elif units == "MM":
-            return i_value * 25.4
         else:
             return i_value
 
@@ -449,7 +445,10 @@ class precipitation(object):
         if self._istrace:
             return "Trace"
         text = "%.2f" % self.value(units)
-        text += units.lower()
+        if units == "CM":
+            text += "cm"
+        else:
+            text += "in"
         if self._gtlt == ">":
             text = "greater than " + text
         elif self._gtlt == "<":

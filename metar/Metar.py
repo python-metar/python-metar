@@ -412,8 +412,6 @@ class Metar(object):
         self.max_temp_24hr = None  # max temp in last 24 hours
         self.min_temp_24hr = None  # min temp in last 24 hours
         self.press_sea_level = None  # sea-level pressure
-        self.precip_10min = None  # rainfall over the last 10 minutes
-        self.precip_since_0900 = None  # rainfall since 0900 local time
         self.precip_1hr = None  # precipitation over the last hour
         self.precip_3hr = None  # precipitation over the last 3 hours
         self.precip_6hr = None  # precipitation over the last 6 hours
@@ -923,8 +921,10 @@ class Metar(object):
 
     def _handleRainfallRemark(self, d):
         """Parse the Australian RF group, reported in millimeters."""
-        self.precip_10min = precipitation(d["recent"], "MM")
-        self.precip_since_0900 = precipitation(d["total"], "MM")
+        self._remarks.append(
+            "rainfall %.1fmm in the last 10 minutes, %.1fmm since 0900 local"
+            % (float(d["recent"]), float(d["total"]))
+        )
 
     def _handlePrecip1hrRemark(self, d):
         """Parse an hourly precipitation remark group."""
@@ -1191,10 +1191,6 @@ class Metar(object):
             lines.append("24-hour max temp: %s" % str(self.max_temp_24hr))
         if self.max_temp_24hr:
             lines.append("24-hour min temp: %s" % str(self.min_temp_24hr))
-        if self.precip_10min:
-            lines.append("10-minute rainfall: %s" % self.precip_10min)
-        if self.precip_since_0900:
-            lines.append("rainfall since 0900 local: %s" % self.precip_since_0900)
         if self.precip_1hr:
             lines.append("1-hour precipitation: %s" % str(self.precip_1hr))
         if self.precip_3hr:
