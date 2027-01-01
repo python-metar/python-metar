@@ -1166,3 +1166,27 @@ def test_sky_conditions_without_height(code, expected):
     report = Metar.Metar(code)
     assert report.sky_conditions() == expected
     assert "None" not in report.string()
+
+
+@pytest.mark.parametrize(
+    "remark, expected",
+    [
+        ("RF02.2/024.4", "rainfall 2.2mm in the last 10 minutes, 24.4mm since 0900 local"),
+        ("RF00.0/000.0", "rainfall 0.0mm in the last 10 minutes, 0.0mm since 0900 local"),
+    ],
+)
+def test_australian_rainfall_remark(remark, expected):
+    report = Metar.Metar(
+        f"METAR YSSY 121200Z 18008KT 9999 FEW025 20/15 Q1012 RMK AO2 {remark} P0001"
+    )
+    assert not report._unparsed_remarks
+    assert report.remarks() == "Automated station (type 2); " + expected
+    assert expected in report.string()
+    assert report.precip_1hr.string() == "0.01in"
+    assert report.precip_24hr is None
+
+
+def test_incomplete_rainfall_remark():
+    report = Metar.Metar("YSSY 121200Z 18008KT 9999 FEW025 20/15 Q1012 RMK RF02.2/")
+    assert report.remarks() == ""
+    assert report._unparsed_remarks == ["RF02.2/"]

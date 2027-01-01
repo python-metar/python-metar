@@ -149,6 +149,7 @@ WIND_SHIFT_RE = re.compile(
         (\s+(?P<front>FROPA))?\s+""",
     re.VERBOSE,
 )
+RAINFALL_RE = re.compile(r"^RF(?P<recent>\d\d\.\d)/(?P<total>\d\d\d\.\d)\s+")
 PRECIP_1HR_RE = re.compile(r"^P(?P<precip>\d\d\d\d)\s+")
 PRECIP_24HR_RE = re.compile(
     r"""^(?P<type>6|7)
@@ -918,6 +919,13 @@ class Metar(object):
         else:
             self.precip_24hr = precipitation(value, "IN")
 
+    def _handleRainfallRemark(self, d):
+        """Parse the Australian RF group, reported in millimeters."""
+        self._remarks.append(
+            "rainfall %.1fmm in the last 10 minutes, %.1fmm since 0900 local"
+            % (float(d["recent"]), float(d["total"]))
+        )
+
     def _handlePrecip1hrRemark(self, d):
         """Parse an hourly precipitation remark group."""
         value = float(d["precip"]) / 100.0
@@ -1130,6 +1138,7 @@ class Metar(object):
         (LIGHTNING_RE, _handleLightningRemark),
         (TS_LOC_RE, _handleTSLocRemark),
         (TEMP_1HR_RE, _handleTemp1hrRemark),
+        (RAINFALL_RE, _handleRainfallRemark),
         (PRECIP_1HR_RE, _handlePrecip1hrRemark),
         (PRECIP_24HR_RE, _handlePrecip24hrRemark),
         (PRESS_3HR_RE, _handlePress3hrRemark),
