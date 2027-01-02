@@ -112,7 +112,7 @@ SEA_SURFACE_RE = re.compile(
 )
 COLOR_RE = re.compile(
     r"""^(BLACK)?(BLU|GRN|WHT|YLO[12]?|AMB|RED)\+?
-                        (/?(BLACK)?(BLU|GRN|WHT|YLO[12]?|AMB|RED)\+?)*\s*""",
+                        (/?(BLACK)?(BLU|GRN|WHT|YLO[12]?|AMB|RED)\+?)*/?\s*""",
     re.VERBOSE,
 )
 RUNWAYSTATE_RE = re.compile(
