@@ -998,7 +998,7 @@ class Metar(object):
                 self.peak_wind_time -= datetime.timedelta(hours=1)
         self._remarks.append(
             "peak wind %dkt from %d degrees at %d:%02d"
-            % (peak_speed, peak_dir, peak_hour, peak_min)
+            % (peak_speed, peak_dir, self.peak_wind_time.hour, peak_min)
         )
 
     def _handleWindShiftRemark(self, d):
@@ -1018,7 +1018,7 @@ class Metar(object):
                 self.wind_shift_time -= datetime.timedelta(hours=24)
             else:
                 self.wind_shift_time -= datetime.timedelta(hours=1)
-        text = "wind shift at %d:%02d" % (wshft_hour, wshft_min)
+        text = "wind shift at %d:%02d" % (self.wind_shift_time.hour, wshft_min)
         if d["front"]:
             text += " (front)"
         self._remarks.append(text)

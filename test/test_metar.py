@@ -34,6 +34,30 @@ def test_xlate_loc():
     assert mstring.find("thunderstorm overhead") > -1
 
 
+@pytest.mark.parametrize(
+    "observation, event, expected",
+    [
+        ("1751", "55", datetime(2026, 6, 10, 16, 55)),
+        ("0005", "55", datetime(2026, 6, 9, 23, 55)),
+        ("0951", "0805", datetime(2026, 6, 10, 8, 5)),
+        ("0951", "05", datetime(2026, 6, 10, 9, 5)),
+    ],
+)
+def test_wind_remark_times(observation, event, expected):
+    code = (
+        f"METAR KEWR 10{observation}Z 27015G25KT 10SM CLR 20/10 A3000 "
+        f"RMK PK WND 27035/{event} WSHFT {event} FROPA"
+    )
+    m = Metar.Metar(code, month=6, year=2026)
+    assert m.peak_wind_time == expected
+    assert m.wind_shift_time == expected
+    time = f"{expected.hour}:{expected.minute:02d}"
+    peak = f"peak wind 35kt from 270 degrees at {time}"
+    shift = f"wind shift at {time} (front)"
+    assert m.remarks() == f"{peak}; {shift}"
+    assert f"remarks:\n- {peak}\n- {shift}\n" in m.string()
+
+
 def test_module():
     """Test that module level things are defined."""
     assert hasattr(metar, "__version__")
