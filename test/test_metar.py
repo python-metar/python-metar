@@ -791,10 +791,28 @@ def test_yellow_and_amber_color_codes(code, trend):
     assert m.trend() == trend
 
 
-@pytest.mark.parametrize("group", ["YLO3", "YLO12", "AMB1", "AMBER"])
+@pytest.mark.parametrize("group", ["YLO3", "YLO12", "AMB1", "AMBER", "BLU//"])
 def test_invalid_color_codes(group):
     """Groups that only start like a color code are still rejected."""
     raisesParserError(sta_time + "09010KT 9999 OVC020 13/05 Q1001 " + group)
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "ETGY 080720Z 24004KT 9999 FEW120 SCT250 23/12 Q1019 BLU/",
+        "ETHA 081320Z 06005KT 9999 FEW060 25/10 Q1023 BLU/BLU/",
+    ],
+)
+def test_color_codes_with_trailing_slash(code):
+    """German military stations can end the color group with a slash."""
+    m = Metar.Metar(code)
+    assert m.decode_completed
+    assert m.trend() == ""
+
+    m = Metar.Metar(code + " TEMPO 4000 RA " + code.split()[-1])
+    assert m.decode_completed
+    assert m.trend() == "TEMPO 4000 RA " + code.split()[-1]
 
 
 def test_snowdepth():
